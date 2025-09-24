@@ -1,0 +1,14 @@
+version: '3'
+
+services:
+  yourdundee:
+    build: .
+    ports:
+      - "${APP_PORT:-5002}:${APP_PORT:-5002}"
+    environment:
+      - APP_HOST=${APP_HOST:-0.0.0.0}
+      - APP_PORT=${APP_PORT:-5002}
+      - APP_DEBUG=${APP_DEBUG:-False}
+    volumes:
+      - .:/app
+    restart: unless-stopped

@@ -1,0 +1,14 @@
+[project]
+name = "yourdundee"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4==4.13.5",
+    "flask==2.0.1",
+    "icalendar==6.3.1",
+    "pytz==2023.3.post1",
+    "requests==2.32.5",
+    "werkzeug==2.0.1",
+]
