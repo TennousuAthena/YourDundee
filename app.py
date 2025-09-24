@@ -55,12 +55,10 @@ def parse_timetable_from_html(html_content, student_id):
         if date_element:
             start_date_str = date_element.text.strip().split(',')[0]
 
-    
     if start_date_str:
         # Parse date format DD/MM/YY
         day, month, year = map(int, start_date_str.split('/'))
-        # Assume year 2025
-        start_date = datetime(2025, month, day)
+        start_date = datetime(2000+year, month, day)
     else:
         start_date = datetime(2025, 9, 22)
         
@@ -187,7 +185,7 @@ def generate_ics_content(timetable_data, student_id):
 
 # Download timetable HTML
 def download_timetable_html(student_id):
-    url = f'https://timetable.dundee.ac.uk:8086/reporting/textspreadsheet?objectclass=student+set&idtype=id&identifier={student_id}/2&t=SWSCUST+student+set+textspreadsheet&days=1-7&weeks=1-52&periods=1-28&template=SWSCUST+student+set+textspreadsheet'
+    url = f'https://timetable.dundee.ac.uk:8086/reporting/textspreadsheet?objectclass=student+set&idtype=id&identifier={student_id}/2&t=SWSCUST+student+set+textspreadsheet&days=1-7&weeks=12-52&periods=1-28&template=SWSCUST+student+set+textspreadsheet'
     
     try:
         response = requests.get(url, timeout=10)
