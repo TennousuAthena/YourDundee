@@ -132,6 +132,72 @@ def parse_timetable_from_html(html_content, student_id):
     
     return timetable_data
 
+# List of University of Dundee buildings with their full names
+university_buildings = [
+    '1 Airlie Place',
+    '11 Airlie Place',
+    '2 Airlie Place',
+    '4 Airlie Place',
+    '6 Airlie Place',
+    '7 Airlie Place',
+    '8-10 Airlie Place',
+    'Bonar Hall',
+    'Botanic Garden',
+    'Carnegie Building',
+    'Carnelley Building',
+    'College Hall',
+    'Computing Centre (UoD IT)',
+    'Crawford Building',
+    'Dalhousie Building',
+    'Dental Hospital',
+    'Discovery Centre',
+    'DUSA - Dundee University Students\' Association',
+    'Ewing Building',
+    'Fleming Gym Building',
+    'Frankland Building',
+    'Fulton Building',
+    'Harris Building',
+    'Hawkhill House',
+    'Library (Main)',
+    'Matthew Building',
+    'Medical Sciences Institute',
+    'Ninewells Hospital',
+    'Old Medical School',
+    'Old Technical Institute',
+    'Peters Building',
+    'Queen Mother Building',
+    'Scrymgeour Building',
+    'Sir James Black Centre',
+    'Tower Building',
+    'Wellcome Trust Biocentre'
+]
+
+# Function to get building information from room code
+def get_building_info(room):
+    if not room:
+        return ''
+    
+    # Clean up room string by removing content in parentheses and capacity information
+    import re
+    clean_room = re.sub(r'\s*\[cap\.\d+\]', '', room)
+    clean_room = re.sub(r'\s*\([^)]*\)', '', clean_room).strip()
+    
+    # Manually get the first word from cleaned room code
+    first_word = clean_room.split()[0] if clean_room else ''
+    
+    # Search through the building list for a match
+    for building in university_buildings:
+        # Check if building starts with the first word (case-insensitive)
+        if building.lower().startswith(first_word.lower()):
+            return building
+        # Also check if the first part of the building name matches (in case of numbers followed by name)
+        building_first_part = building.split()[0].replace('-', '')
+        if building_first_part.lower() == first_word.lower():
+            return building
+    
+    # If no match found, return empty string
+    return ''
+
 # Generate ICS content
 def generate_ics_content(timetable_data, student_id):
     cal = Calendar()
@@ -165,9 +231,15 @@ def generate_ics_content(timetable_data, student_id):
             event.add('dtend', end_datetime)
             event.add('dtstamp', datetime.now(timezone))
             
-            # Add location and description
+            # Add location with building information
             if lesson['room']:
-                event.add('location', lesson['room'])
+                building_info = get_building_info(lesson['room'])
+                if building_info:
+                    # Combine room and building information
+                    full_location = f"{building_info}, University of Dundee - {lesson['room']}"
+                else:
+                    full_location = lesson['room']
+                event.add('location', full_location)
             
             description = f"Activity: {lesson['activity']}\n"
             if lesson['staff']:
@@ -177,7 +249,7 @@ def generate_ics_content(timetable_data, student_id):
             event.add('description', description)
             
             # Add unique identifier
-            event.add('uid', f"timetable-{student_id}-{start_datetime.strftime('%Y%m%d%H%M')}-{week}.ics")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+            event.add('uid', f"timetable-{student_id}-{start_datetime.strftime('%Y%m%d%H%M')}-{week}.ics")
             
             cal.add_component(event)
     
