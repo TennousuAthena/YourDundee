@@ -210,8 +210,29 @@ def generate_ics_content(timetable_data, student_id):
         # Calculate the date for each week
         for week in lesson['weeks']:
             # Calculate weeks and weekdays from the start date
-            days_offset = (week - 1) * 7 + lesson['weekday']
-            lesson_date = lesson['start_date'] + timedelta(days=days_offset)
+            # Logic for 2025/2026 Academic Year
+            # Check if we are in the 2025/26 academic year (start date in Sep 2025)
+            if lesson['start_date'].year == 2025 and lesson['start_date'].month == 9:
+                if week >= 25:
+                    # Semester 2 Exams (After Spring Vacation)
+                    # Starts April 27, 2026 (Week 25)
+                    base_date = datetime(2026, 4, 27)
+                    days_offset = (week - 25) * 7 + lesson['weekday']
+                    lesson_date = base_date + timedelta(days=days_offset)
+                elif week >= 14:
+                    # Semester 2 Teaching (After Winter Vacation)
+                    # Starts January 19, 2026 (Week 14)
+                    base_date = datetime(2026, 1, 19)
+                    days_offset = (week - 14) * 7 + lesson['weekday']
+                    lesson_date = base_date + timedelta(days=days_offset)
+                else:
+                    # Semester 1
+                    days_offset = (week - 1) * 7 + lesson['weekday']
+                    lesson_date = lesson['start_date'] + timedelta(days=days_offset)
+            else:
+                # Default calculation for other years
+                days_offset = (week - 1) * 7 + lesson['weekday']
+                lesson_date = lesson['start_date'] + timedelta(days=days_offset)
             
             # Create start and end times
             start_datetime = timezone.localize(datetime(
