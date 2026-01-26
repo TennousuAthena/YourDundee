@@ -1,4 +1,3 @@
-from flask import Flask, request, Response, render_template_string
 import sys
 import io
 # Set standard output to UTF-8
@@ -10,9 +9,7 @@ from icalendar import Calendar, Event
 from datetime import datetime, timedelta
 import pytz
 import re
-from flask import Flask, request, render_template_string, Response
-
-app = Flask(__name__)
+from flask import Flask, request, render_template, Response
 
 app = Flask(__name__)
 
@@ -290,113 +287,7 @@ def download_timetable_html(student_id):
 
 # Home page
 def home():
-    return render_template_string('''
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>University of Dundee Timetable ICS Generator</title>
-        <style>
-            body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
-            h1 { color: #333; }
-            .form-group { margin-bottom: 20px; }
-            input[type="text"] { padding: 10px; width: 100%; box-sizing: border-box; }
-            button { padding: 10px 20px; background-color: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px; }
-            button:hover { background-color: #45a049; }
-            .instruction { margin-top: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 5px; }
-            .subscription-url { margin-top: 20px; padding: 15px; background-color: #e8f5e8; border-radius: 5px; display: none; }
-            .url-container { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-            .url-input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9; }
-            .copy-btn { padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-            .copy-btn:hover { background-color: #0056b3; }
-            .success-message { color: #28a745; font-size: 14px; margin-top: 5px; display: none; }
-        </style>
-    </head>
-    <body>
-        <h1>University of Dundee Timetable ICS Generator</h1>
-        <form id="timetableForm">
-            <div class="form-group">
-                <label for="student_id">Enter your Student ID:</label>
-                <input type="text" id="student_id" name="student_id" placeholder="e.g., 2540000" required>
-            </div>
-            <button type="submit">Generate ICS Subscription Link</button>
-        </form>
-        
-        <div id="subscriptionUrl" class="subscription-url">
-            <h3>Your ICS Subscription URL:</h3>
-            <div class="url-container">
-                 <input type="text" id="urlInput" class="url-input" readonly>
-                 <button id="downloadBtn" class="copy-btn" style="background-color: #28a745; margin-right: 10px;">Download Calendar</button>
-                 <button id="copyBtn" class="copy-btn">Copy URL</button>
-             </div>
-            <div id="successMessage" class="success-message">URL copied to clipboard!</div>
-        </div>
-        
-        <div class="instruction">
-            <h3>Instructions:</h3>
-            <ol>
-                <li>Enter your University of Dundee Student ID</li>
-                <li>Click the generate button to get your ICS subscription link</li>
-                <li>Copy the generated URL and add it to your calendar application (Google Calendar, Outlook, etc.)</li>
-                <li>Your calendar will automatically sync with the latest timetable information</li>
-            </ol>
-        </div>
-        
-        <script>
-            document.getElementById('timetableForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                const studentId = document.getElementById('student_id').value;
-                if (studentId) {
-                    const baseUrl = window.location.origin;
-                    const subscriptionUrl = `${baseUrl}/timetable?student_id=${studentId}`;
-                    
-                    document.getElementById('urlInput').value = subscriptionUrl;
-                    document.getElementById('subscriptionUrl').style.display = 'block';
-                }
-            });
-            
-            document.getElementById('downloadBtn').addEventListener('click', function() {
-                 const studentId = document.getElementById('student_id').value;
-                 if (studentId) {
-                     const baseUrl = window.location.origin;
-                     const downloadUrl = `${baseUrl}/timetable?student_id=${studentId}`;
-                     
-                     // Create a temporary link element and trigger download
-                     const link = document.createElement('a');
-                     link.href = downloadUrl;
-                     link.download = `timetable_${studentId}.ics`;
-                     document.body.appendChild(link);
-                     link.click();
-                     document.body.removeChild(link);
-                 }
-             });
-             
-             document.getElementById('copyBtn').addEventListener('click', function() {
-                 const urlInput = document.getElementById('urlInput');
-                 urlInput.select();
-                 urlInput.setSelectionRange(0, 99999); // For mobile devices
-                 
-                 navigator.clipboard.writeText(urlInput.value).then(function() {
-                     const successMessage = document.getElementById('successMessage');
-                     successMessage.style.display = 'block';
-                     setTimeout(function() {
-                         successMessage.style.display = 'none';
-                     }, 2000);
-                 }).catch(function(err) {
-                     // Fallback for older browsers
-                     document.execCommand('copy');
-                     const successMessage = document.getElementById('successMessage');
-                     successMessage.style.display = 'block';
-                     setTimeout(function() {
-                         successMessage.style.display = 'none';
-                     }, 2000);
-                 });
-             });
-        </script>
-    </body>
-    </html>
-    ''')
+    return render_template('index.html')
 
 # Generate ICS file route
 def get_timetable():
